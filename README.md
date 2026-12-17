@@ -161,6 +161,3 @@ W pliku `appsettings.json`:
 | `Game:StartingBalanceUsd` | Saldo nowego użytkownika i saldo po resecie portfela przez admina |
 | `Game:PriceRefreshMinutes` | Co ile minut serwis w tle pobiera ceny |
 | `CoinGecko:BaseUrl` | Adres bazowy API CoinGecko |
-## Autor
-
-Kornel Kopek, [LinkedIn](https://www.linkedin.com/in/kornel-kopek-96a3a639a/)
