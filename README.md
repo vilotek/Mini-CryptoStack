@@ -1,191 +1,145 @@
-# Cryptodashboard
+# CryptoDashboard
 
-
-Każdy zarejestrowany użytkownik otrzymuje **$10 000 wirtualnych USD** i może handlować kryptowalutami po **rzeczywistych cenach** pobieranych z CoinGecko. Aplikacja zlicza wartość portfela, P&L i wystawia globalny ranking inwestorów.
-
----
-
-## Spis treści
-
-1. [Funkcjonalności](#funkcjonalności)
-2. [Stack technologiczny](#stack-technologiczny)
-3. [Wymagania](#wymagania)
-4. [Uruchomienie krok po kroku](#uruchomienie-krok-po-kroku)
-5. [Konto admina](#konto-admina)
-6. [Struktura projektu](#struktura-projektu)
-7. [Konfiguracja](#konfiguracja)
-
-
----
+Każdy zarejestrowany użytkownik dostaje 10 000 wirtualnych USD i może handlować kryptowalutami po rzeczywistych cenach pobieranych z CoinGecko. Aplikacja liczy wartość portfela i P&L oraz prowadzi globalny ranking inwestorów.
 
 ## Funkcjonalności
 
-### Dla każdego (publiczne):
-- **Rynek** — lista śledzonych kryptowalut z aktualną ceną i zmianą 24h
-- **Szczegół coina** — wykres historii cen (Chart.js) z dynamicznym ładowaniem przez AJAX
-- **Ranking** — top inwestorów posortowany wg wartości portfela
-- **Czat** — czat ogólny (odczyt bez logowania, pisanie po zalogowaniu)
+### Dla każdego (publiczne)
 
-### Dla zalogowanego użytkownika:
-- **Rejestracja / logowanie** (ASP.NET Core Identity)
-- **Handel** — kupno za USD i sprzedaż dowolnej ilości (transakcje atomowe w bazie)
-- **Mój portfel** — saldo, posiadane coiny, średnia cena zakupu, P&L per coin i total
-- **Wysyłanie wiadomości na czat**
+- Rynek: lista śledzonych kryptowalut z aktualną ceną i zmianą 24h
+- Szczegóły coina: wykres historii cen (Chart.js) ładowany dynamicznie przez AJAX
+- Ranking: top inwestorów posortowany według wartości portfela
+- Czat ogólny: odczyt bez logowania, pisanie po zalogowaniu
 
-### Dla administratora:
-- **CRUD coinów** z możliwością uploadu obrazka logo (PNG/JPG/GIF/WebP, max 2 MB)
-- **Zarządzanie użytkownikami** — reset portfela (czyści transakcje, holdingi, przywraca startowe $10k)
-- **Ustawienia strony** — edycja nazwy aplikacji, tagline'a i tekstu stopki bez ruszania kodu
-- **Ręczne odświeżanie cen** (oprócz automatu w tle)
+### Dla zalogowanego użytkownika
 
-### W tle (background):
-- Automatyczne pobieranie cen z CoinGecko co **10 minut** (konfigurowalne)
+- Rejestracja i logowanie (ASP.NET Core Identity)
+- Handel: kupno za USD i sprzedaż dowolnej ilości (transakcje atomowe w bazie)
+- Portfel: saldo, posiadane coiny, średnia cena zakupu, P&L per coin i łącznie
+- Wysyłanie wiadomości na czat
 
----
+### Dla administratora
+
+- CRUD coinów z uploadem logo (PNG, JPG, GIF, WebP, max 2 MB)
+- Zarządzanie użytkownikami: reset portfela (czyści transakcje i holdingi, przywraca startowe 10 000 USD)
+- Ustawienia strony: edycja nazwy aplikacji, tagline'a i tekstu stopki bez zmian w kodzie
+- Ręczne odświeżanie cen (oprócz automatycznego w tle)
+
+### W tle
+
+- Automatyczne pobieranie cen z CoinGecko co 10 minut (konfigurowalne)
 
 ## Stack technologiczny
 
 | Warstwa | Technologia |
 |---|---|
-| Backend | **ASP.NET Core 8 MVC** |
-| ORM | **Entity Framework Core 8** |
-| Baza danych | **SQLite** (plik `crypto.db`) |
-| Auth | **ASP.NET Core Identity** (role: `Admin`, `User`) |
-| Frontend CSS | **Bootstrap 5.3** + własne `@media` queries |
-| JavaScript | **Chart.js 4** (CDN), Vanilla JS, AJAX (fetch API) |
-| Cache | **IMemoryCache** (dla ustawień strony) |
-| Background | **BackgroundService** + `PeriodicTimer` |
-| Zewnętrzne API | **CoinGecko** (darmowe, bez klucza) |
-
----
+| Backend | ASP.NET Core 8 MVC |
+| ORM | Entity Framework Core 8 |
+| Baza danych | SQLite (plik `crypto.db`) |
+| Auth | ASP.NET Core Identity (role: `Admin`, `User`) |
+| Frontend | Bootstrap 5.3, własne media queries |
+| JavaScript | Chart.js 4 (CDN), vanilla JS, fetch API |
+| Cache | IMemoryCache (ustawienia strony) |
+| Zadania w tle | BackgroundService + PeriodicTimer |
+| Zewnętrzne API | CoinGecko (darmowe, bez klucza) |
 
 ## Wymagania
 
-- **.NET SDK 8.0** ([pobierz](https://dotnet.microsoft.com/download/dotnet/8.0))
-- Połączenie z internetem (do pobierania cen z CoinGecko)
+- .NET SDK 8.0 ([pobierz](https://dotnet.microsoft.com/download/dotnet/8.0))
+- Połączenie z internetem (ceny z CoinGecko)
 - Dowolne IDE: Visual Studio 2022 17.8+, VS Code lub Rider
-
----
 
 ## Uruchomienie krok po kroku
 
-### 1. Sklonuj repozytorium
+1. Sklonuj repozytorium:
 
 ```bash
-git clone https://github.com/<twoj-login>/CryptoDashboard.git
-cd CryptoDashboard
+git clone https://github.com/vilotek/Mini-CryptoStack.git
+cd Mini-CryptoStack
 ```
 
-### 2. Zainstaluj narzędzie EF (jeśli nie masz)
+2. Sprawdź, czy masz narzędzie EF (`dotnet ef --version`). Jeśli nie, zainstaluj je globalnie:
 
-Sprawdź czy masz `dotnet-ef`:
-```bash
-dotnet ef --version
-```
-
-Jeśli zwraca błąd, zainstaluj globalnie (tylko raz na system):
 ```bash
 dotnet tool install --global dotnet-ef
 ```
 
-### 3. Przywróć pakiety NuGet
+3. Przywróć pakiety NuGet:
 
 ```bash
 dotnet restore
 ```
 
-### 4. Wygeneruj migrację bazy
+4. Wygeneruj migrację bazy (tylko raz):
 
 ```bash
 dotnet ef migrations add InitialCreate
 ```
 
-To tworzy folder `Migrations/` z plikami opisującymi strukturę bazy. Robisz **tylko raz**.
+Jeśli aktualizujesz starszą wersję i masz już plik `crypto.db`, usuń go (oraz folder `Migrations/`) przed wygenerowaniem nowej migracji.
 
-> **Uwaga:** Jeśli aktualizujesz starszą wersję aplikacji i masz już bazę `crypto.db`, usuń ją (lub plik `Migrations/`) zanim wygenerujesz nową migrację.
-
-### 5. Uruchom aplikację
+5. Uruchom aplikację:
 
 ```bash
 dotnet run
 ```
 
-Aplikacja:
-- automatycznie zaaplikuje migrację (utworzy plik `crypto.db`)
-- zaseeduje 6 początkowych coinów (BTC, ETH, SOL, ADA, DOGE, XRP)
-- utworzy konto admina
-- po ~5 sekundach pobierze pierwsze ceny z CoinGecko
+Przy pierwszym uruchomieniu aplikacja zastosuje migrację (utworzy `crypto.db`), doda 6 początkowych coinów (BTC, ETH, SOL, ADA, DOGE, XRP), utworzy konto admina i po około 5 sekundach pobierze pierwsze ceny z CoinGecko.
 
-W konsoli zobaczysz adres aplikacji (zwykle `https://localhost:7XXX`).
-
-### 6. Otwórz w przeglądarce
-
-Wejdź na URL z konsoli. **Poczekaj kilkanaście sekund** żeby pierwsze ceny się pobrały, potem odśwież.
-
----
+6. Otwórz w przeglądarce adres z konsoli (zwykle `https://localhost:7XXX`). Poczekaj kilkanaście sekund na pierwsze ceny i odśwież stronę.
 
 ## Konto admina
 
-Po pierwszym uruchomieniu jest gotowe konto administratora (seedowane):
+Po pierwszym uruchomieniu dostępne jest konto administratora:
 
-- **Email:** `admin@dashboard.local`
-- **Hasło:** `Admin123!`
+- Email: `admin@dashboard.local`
+- Hasło: `Admin123!`
 
-Po zalogowaniu w nawigacji pojawi się żółty link „Admin" prowadzący do panelu.
-
-> Hasło zaszyte w `DbInitializer.cs`. W realnym wdrożeniu warto przenieść do User Secrets albo zmiennych środowiskowych.
-
----
+Po zalogowaniu w nawigacji pojawi się link "Admin" prowadzący do panelu. Hasło jest zapisane w `DbInitializer.cs`, bo to projekt edukacyjny. W prawdziwym wdrożeniu należy przenieść je do User Secrets lub zmiennych środowiskowych.
 
 ## Struktura projektu
 
 ```
 CryptoDashboard/
-├── Controllers/              # MVC controllers
-│   ├── HomeController.cs     # Lista coinów
-│   ├── CoinController.cs     # Detal + Buy/Sell + ChartData (JSON)
+├── Controllers/              # kontrolery MVC
+│   ├── HomeController.cs     # lista coinów
+│   ├── CoinController.cs     # szczegóły, kupno i sprzedaż, dane do wykresu (JSON)
 │   ├── PortfolioController.cs
 │   ├── RankingController.cs
 │   ├── ChatController.cs
 │   └── AdminController.cs    # [Authorize(Roles="Admin")]
-├── Models/                   # Encje
+├── Models/                   # encje
 │   ├── ApplicationUser.cs    # IdentityUser + VirtualBalance + StartingBalance
 │   ├── Coin.cs
 │   ├── PricePoint.cs         # historia cen
-│   ├── Holding.cs            # ile czego user posiada
+│   ├── Holding.cs            # ile czego użytkownik posiada
 │   ├── Transaction.cs        # historia transakcji
 │   ├── ChatMessage.cs
 │   ├── SiteSetting.cs        # edytowalne teksty
 │   └── Enums/TransactionType.cs
 ├── Data/
-│   ├── AppDbContext.cs       # IdentityDbContext + DbSet-y + konfiguracje
-│   └── DbInitializer.cs      # seed ról, admina, coinów, ustawień
+│   ├── AppDbContext.cs       # IdentityDbContext + DbSety + konfiguracja
+│   └── DbInitializer.cs      # seed ról, admina, coinów i ustawień
 ├── Services/
 │   ├── CoinGeckoService.cs   # HttpClient + zapis PricePoint
 │   ├── PriceUpdateService.cs # BackgroundService z PeriodicTimer
 │   ├── TradingService.cs     # BuyAsync / SellAsync (transakcyjne)
 │   ├── PortfolioService.cs   # snapshot portfela + ranking
 │   └── SiteSettingsService.cs # ustawienia z cache
-├── Views/
-│   ├── Shared/_Layout.cshtml # wspólny layout (nav, footer)
-│   ├── Home/, Coin/, Portfolio/, Ranking/, Chat/, Admin/
-│   ├── _ViewImports.cshtml
-│   └── _ViewStart.cshtml
+├── Views/                    # widoki Razor (Shared, Home, Coin, Portfolio, Ranking, Chat, Admin)
 ├── wwwroot/
-│   ├── css/site.css          # własne style + @media queries
-│   └── uploads/              # uploadowane obrazki coinów
-├── Program.cs                # bootstrap + DI + pipeline
-├── appsettings.json          # connection string + config gry
+│   ├── css/site.css          # własne style
+│   └── uploads/              # logo coinów
+├── Program.cs                # konfiguracja, DI, pipeline
+├── appsettings.json          # connection string i ustawienia gry
 ├── DOCUMENTATION.md          # dokumentacja techniczna
 ├── USER_MANUAL.md            # instrukcja użytkownika
-└── README.md                 # ten plik
+└── README.md
 ```
-
----
 
 ## Konfiguracja
 
-W `appsettings.json`:
+W pliku `appsettings.json`:
 
 ```json
 {
@@ -204,8 +158,9 @@ W `appsettings.json`:
 
 | Klucz | Opis |
 |---|---|
-| `Game:StartingBalanceUsd` | Saldo dla nowego usera i reset usera przez admina |
-| `Game:PriceRefreshMinutes` | Co ile minut `BackgroundService` pobiera ceny |
-| `CoinGecko:BaseUrl` | API CoinGecko ( |
+| `Game:StartingBalanceUsd` | Saldo nowego użytkownika i saldo po resecie portfela przez admina |
+| `Game:PriceRefreshMinutes` | Co ile minut serwis w tle pobiera ceny |
+| `CoinGecko:BaseUrl` | Adres bazowy API CoinGecko |
+## Autor
 
----
+Kornel Kopek, [LinkedIn](https://www.linkedin.com/in/kornel-kopek-96a3a639a/)
